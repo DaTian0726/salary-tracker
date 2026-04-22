@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="窝囊费">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>窝囊费计算器</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f5f0;
+  --card: #ffffff;
+  --dark: #1a1a2e;
+  --dark-card: #16213e;
+  --accent: #0f3460;
+  --text: #1a1a2e;
+  --text-secondary: #6b7280;
+  --green: #10b981;
+  --green-light: #ecfdf5;
+  --blue-light: #eff6ff;
+  --purple-light: #f5f3ff;
+  --yellow-light: #fffbeb;
+  --border: #e5e7eb;
+  --radius: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 6px rgba(0,0,0,0.04), 0 10px 30px rgba(0,0,0,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== LEFT PANEL ===== */
+.panel-left {
+  width: 380px;
+  min-width: 380px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--dark);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+}
+
+.panel-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.panel-header p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.toggle-group {
+  display: flex;
+  background: #f3f4f6;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+.toggle-btn.active {
+  background: var(--dark);
+  color: white;
+  box-shadow: 0 2px 8px rgba(26,26,46,0.25);
+}
+
+.input-row {
+  display: flex;
+  gap: 12px;
+}
+
+.input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text);
+  background: #fafafa;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.input-field:focus {
+  border-color: var(--dark);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(26,26,46,0.08);
+}
+
+.time-input-wrapper {
+  position: relative;
+}
+
+.time-input-wrapper::after {
+  content: '🕐';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.summary-card {
+  background: var(--dark);
+  border-radius: 14px;
+  padding: 20px 22px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(26,26,46,0.3);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.summary-row .label {
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+}
+
+.summary-row .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.summary-row .unit {
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+/* ===== RIGHT PANEL ===== */
+.panel-right {
+  flex: 1;
+  padding: 40px 48px;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+
+.dash-header {
+  margin-bottom: 32px;
+}
+
+.dash-header .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.dash-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.dash-header h2 {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.dash-time {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.day-progress-badge {
+  text-align: right;
+}
+
+.day-progress-badge .label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.day-progress-badge .value {
+  font-size: 36px;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -2px;
+  color: var(--text);
+  line-height: 1;
+}
+
+/* Hero Card */
+.hero-card {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+  border-radius: 20px;
+  padding: 36px 40px;
+  color: white;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(26,26,46,0.35);
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(251,191,36,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 12px;
+}
+
+.hero-label .dot {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+}
+
+.hero-amount {
+  font-size: 56px;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -3px;
+  line-height: 1;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-amount .currency {
+  font-size: 36px;
+  font-weight: 700;
+  margin-right: 4px;
+  opacity: 0.8;
+}
+
+.hero-progress {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hero-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  border-radius: 3px;
+  transition: width 1s linear;
+}
+
+/* Metric Cards Row */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.metric-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.metric-card.green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.metric-card.blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.metric-card.purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+
+.metric-card .top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.metric-card .card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.metric-card .card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.metric-card.green .card-icon { background: var(--green-light); }
+.metric-card.blue .card-icon { background: var(--blue-light); }
+.metric-card.purple .card-icon { background: var(--purple-light); }
+
+.metric-card .card-value {
+  font-size: 26px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+
+.metric-card .card-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Progress Section */
+.progress-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.progress-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.progress-card .card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-card .progress-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.progress-card .progress-value {
+  font-size: 40px;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -2px;
+  margin-bottom: 6px;
+}
+
+.progress-card .progress-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.progress-bar-wrapper {
+  width: 100%;
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s linear;
+}
+
+.progress-bar-fill.dark { background: var(--dark); }
+.progress-bar-fill.green { background: var(--green); }
+
+.progress-extra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.progress-extra .extra-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.progress-extra .extra-value {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Not working state */
+.not-working-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+}
+
+.not-working-overlay.show { display: flex; }
+
+.not-working-msg {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.not-working-msg .emoji { font-size: 40px; margin-bottom: 8px; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .layout { flex-direction: column; }
+  .panel-left {
+    width: 100%;
+    min-width: auto;
+    max-height: none;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-right { max-height: none; padding: 24px; }
+  .metrics-row { grid-template-columns: 1fr; }
+  .progress-row { grid-template-columns: 1fr; }
+  .hero-amount { font-size: 40px; }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeInUp 0.5s ease forwards;
+  opacity: 0;
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- LEFT PANEL: Settings -->
+  <div class="panel-left">
+    <div class="panel-header">
+      <div class="panel-icon">⏱</div>
+      <div>
+        <h1>窝囊费计算器</h1>
+        <p>看看今天又领了多少窝囊费。</p>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <!-- 薪资口径 -->
+      <div>
+        <label class="form-label">薪资口径</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-type="monthly" onclick="setSalaryType('monthly')">月薪</button>
+          <button class="toggle-btn" data-type="yearly" onclick="setSalaryType('yearly')">年薪</button>
+        </div>
+      </div>
+
+      <!-- 薪资输入 -->
+      <div>
+        <label class="form-label" id="salaryLabel">月薪（元）</label>
+        <input type="number" class="input-field" id="salaryInput" value="10000" oninput="recalc()">
+      </div>
+
+      <!-- 工作天数 -->
+      <div class="input-row">
+        <div class="input-group">
+          <label class="form-label">月工作天数</label>
+          <input type="number" class="input-field" id="monthDays" value="22" oninput="recalc()">
+        </div>
+        <div class="input-group">
+          <label class="form-label">年工作天数</label>
+          <input type="number" class="input-field" id="yearDays" value="250" oninput="recalc()">
+        </div>
+      </div>
+
+      <!-- 工作时长 & 上班时间 -->
+      <div class="input-row">
+        <div class="input-group">
+          <label class="form-label">每日工作时长（小时）</label>
+          <input type="number" class="input-field" id="hoursPerDay" value="8" oninput="recalc()">
+        </div>
+        <div class="input-group">
+          <label class="form-label">上班开始时间</label>
+          <div class="time-input-wrapper">
+            <input type="time" class="input-field" id="startTime" value="09:00" oninput="recalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作制 -->
+      <div>
+        <label class="form-label">工作制</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-mode="5" onclick="setWorkMode(5)">双休（5天）</button>
+          <button class="toggle-btn" data-mode="996" onclick="setWorkMode(996)">996</button>
+          <button class="toggle-btn" data-mode="7" onclick="setWorkMode(7)">全周（7天）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-row">
+        <span class="label">窝囊费到账速度</span>
+        <span class="value" id="perSecond">¥0.00<span class="unit">/ 秒</span></span>
+      </div>
+      <div class="summary-row">
+        <span class="label">每小时窝囊费</span>
+        <span class="value" id="perHour">¥0.00<span class="unit">/ 小时</span></span>
+      </div>
+      <div class="summary-row">
+        <span class="label">每天窝囊费</span>
+        <span class="value" id="perDay">¥0.00<span class="unit">/ 天</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Dashboard -->
+  <div class="panel-right">
+    <div class="dash-header animate-in">
+      <div class="eyebrow">Compensation Tracker</div>
+      <div class="dash-title-row">
+        <div>
+          <h2>你今天已经领到多少窝囊费</h2>
+          <div class="dash-time" id="currentTime">当前时间：--</div>
+        </div>
+        <div class="day-progress-badge">
+          <div class="label">今日进度</div>
+          <div class="value" id="dayProgressPct">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero: Real-time Amount -->
+    <div class="hero-card animate-in delay-1" style="position:relative;">
+      <div class="hero-label">
+        <span class="dot"></span>
+        今日实时窝囊费
+      </div>
+      <div class="hero-amount">
+        <span class="currency">¥</span><span id="heroAmount">0.00</span>
+      </div>
+      <div class="hero-progress">
+        <div class="hero-progress-bar" id="heroProgressBar" style="width:0%"></div>
+      </div>
+      <div class="not-working-overlay" id="notWorkingOverlay">
+        <div class="not-working-msg">
+          <div class="emoji">😴</div>
+          <div>现在不在工作时间</div>
+          <div style="font-size:13px;font-weight:400;margin-top:4px;color:#9ca3af;">等上班了再来看吧</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three Metric Cards -->
+    <div class="metrics-row animate-in delay-2">
+      <div class="metric-card green">
+        <div class="top-row">
+          <span class="card-label">今天已经领到的窝囊费</span>
+          <span class="card-icon">💰</span>
+        </div>
+        <div class="card-value" id="todayEarned">¥0.00</div>
+        <div class="card-sub" id="todaySeconds">按今天已忍耐 0 秒计算</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="top-row">
+          <span class="card-label">今年累计窝囊费</span>
+          <span class="card-icon">📈</span>
+        </div>
+        <div class="card-value" id="yearTotal">¥0.00</div>
+        <div class="card-sub" id="yearSub">基于全年 250 个工作日估算</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="top-row">
+          <span class="card-label">本月累计窝囊费</span>
+          <span class="card-icon">📋</span>
+        </div>
+        <div class="card-value" id="monthTotal">¥0.00</div>
+        <div class="card-sub" id="monthSub">折算月薪 ¥0.00</div>
+      </div>
+    </div>
+
+    <!-- Progress Cards -->
+    <div class="progress-row animate-in delay-3">
+      <div class="progress-card">
+        <div class="card-title">📅 今年窝囊费进度</div>
+        <div class="progress-label">已折算忍耐进度</div>
+        <div class="progress-value" id="yearProgressPct">0%</div>
+        <div class="progress-detail" id="yearProgressDetail">约 0 / 250 天</div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill dark" id="yearProgressBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="progress-card">
+        <div class="card-title">📊 本月窝囊费概览</div>
+        <div class="progress-label">本月熬班进度</div>
+        <div class="progress-value" id="monthProgressPct">0%</div>
+        <div class="progress-detail" id="monthProgressDetail"></div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill green" id="monthProgressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-extra">
+          <span class="extra-label">月薪折算</span>
+          <span class="extra-value" id="monthSalaryDisplay">¥0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  salaryType: 'monthly', // 'monthly' or 'yearly'
+  salary: 10000,
+  monthDays: 22,
+  yearDays: 250,
+  hoursPerDay: 8,
+  startTime: '09:00',
+  workMode: 5, // 5 or 7
+};
+
+// ===== Derived Calculations =====
+function getMonthlySalary() {
+  return state.salaryType === 'monthly' ? state.salary : state.salary / 12;
+}
+
+function getPerDay() {
+  return getMonthlySalary() / state.monthDays;
+}
+
+function getPerHour() {
+  return getPerDay() / state.hoursPerDay;
+}
+
+function getPerSecond() {
+  return getPerHour() / 3600;
+}
+
+function getStartHour() {
+  const [h, m] = state.startTime.split(':').map(Number);
+  return h + m / 60;
+}
+
+function getEndHour() {
+  return getStartHour() + state.hoursPerDay;
+}
+
+// Is today a work day?
+function isWorkDay() {
+  if (state.workMode === 7) return true;
+  const day = new Date().getDay();
+  if (state.workMode === 996) return day >= 1 && day <= 6; // 周一到周六
+  return day >= 1 && day <= 5; // 双休：周一到周五
+}
+
+// Seconds worked today
+function getSecondsWorkedToday() {
+  if (!isWorkDay()) return 0;
+  const now = new Date();
+  const startH = getStartHour();
+  const endH = getEndHour();
+  const currentH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+
+  if (currentH < startH) return 0;
+  if (currentH >= endH) return state.hoursPerDay * 3600;
+  return (currentH - startH) * 3600;
+}
+
+// Day progress (0~1)
+function getDayProgress() {
+  if (!isWorkDay()) return 0;
+  const secs = getSecondsWorkedToday();
+  const total = state.hoursPerDay * 3600;
+  return Math.min(secs / total, 1);
+}
+
+// Work days elapsed this year (approximate)
+function getWorkDaysThisYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 1);
+  let count = 0;
+  const d = new Date(start);
+  while (d <= now) {
+    const dow = d.getDay();
+    if (state.workMode === 7 || (state.workMode === 996 && dow >= 1 && dow <= 6) || (state.workMode === 5 && dow >= 1 && dow <= 5)) {
+      count++;
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  // Subtract partial today if not done
+  if (isWorkDay() && getDayProgress() < 1) {
+    count = count - 1 + getDayProgress();
+  }
+  return count;
+}
+
+// Work days elapsed this month
+function getWorkDaysThisMonth() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  let count = 0;
+  const d = new Date(start);
+  while (d <= now) {
+    const dow = d.getDay();
+    if (state.workMode === 7 || (state.workMode === 996 && dow >= 1 && dow <= 6) || (state.workMode === 5 && dow >= 1 && dow <= 5)) {
+      count++;
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  if (isWorkDay() && getDayProgress() < 1) {
+    count = count - 1 + getDayProgress();
+  }
+  return count;
+}
+
+// Total work days in current month
+function getTotalWorkDaysThisMonth() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  let count = 0;
+  for (let i = 1; i <= lastDay; i++) {
+    const d = new Date(year, month, i);
+    const dow = d.getDay();
+    if (state.workMode === 7 || (state.workMode === 996 && dow >= 1 && dow <= 6) || (state.workMode === 5 && dow >= 1 && dow <= 5)) {
+      count++;
+    }
+  }
+  return count;
+}
+
+// ===== FORMAT =====
+function formatMoney(n) {
+  if (n >= 10000) {
+    return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatTime(date) {
+  const y = date.getFullYear();
+  const mo = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  const h = String(date.getHours()).padStart(2, '0');
+  const mi = String(date.getMinutes()).padStart(2, '0');
+  const s = String(date.getSeconds()).padStart(2, '0');
+  return `${y}/${mo}/${d} ${h}:${mi}:${s}`;
+}
+
+// ===== UI Updates =====
+function setSalaryType(type) {
+  state.salaryType = type;
+  document.querySelectorAll('[data-type]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === type);
+  });
+  document.getElementById('salaryLabel').textContent = type === 'monthly' ? '月薪（元）' : '年薪（元）';
+  recalc();
+}
+
+function setWorkMode(mode) {
+  state.workMode = mode;
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.mode) === mode);
+  });
+
+  // 996 模式自动设置：早9晚9、每周6天、每天12小时
+  if (mode === 996) {
+    document.getElementById('hoursPerDay').value = 12;
+    document.getElementById('startTime').value = '09:00';
+    document.getElementById('monthDays').value = 26;
+    document.getElementById('yearDays').value = 300;
+  } else if (mode === 5) {
+    document.getElementById('hoursPerDay').value = 8;
+    document.getElementById('startTime').value = '09:00';
+    document.getElementById('monthDays').value = 22;
+    document.getElementById('yearDays').value = 250;
+  } else if (mode === 7) {
+    document.getElementById('hoursPerDay').value = 8;
+    document.getElementById('startTime').value = '09:00';
+    document.getElementById('monthDays').value = 30;
+    document.getElementById('yearDays').value = 365;
+  }
+  recalc();
+}
+
+function recalc() {
+  state.salary = Number(document.getElementById('salaryInput').value) || 0;
+  state.monthDays = Number(document.getElementById('monthDays').value) || 22;
+  state.yearDays = Number(document.getElementById('yearDays').value) || 250;
+  state.hoursPerDay = Number(document.getElementById('hoursPerDay').value) || 8;
+  state.startTime = document.getElementById('startTime').value || '09:00';
+
+  // Update summary
+  document.getElementById('perSecond').innerHTML = `¥${getPerSecond().toFixed(2)}<span class="unit">/ 秒</span>`;
+  document.getElementById('perHour').innerHTML = `¥${formatMoney(getPerHour())}<span class="unit">/ 小时</span>`;
+  document.getElementById('perDay').innerHTML = `¥${formatMoney(getPerDay())}<span class="unit">/ 天</span>`;
+}
+
+function updateDashboard() {
+  const now = new Date();
+
+  // Time
+  document.getElementById('currentTime').textContent = `当前时间：${formatTime(now)}`;
+
+  // Not working overlay
+  const overlay = document.getElementById('notWorkingOverlay');
+  const working = isWorkDay() && getSecondsWorkedToday() > 0;
+  const beforeWork = isWorkDay() && getSecondsWorkedToday() === 0;
+
+  if (!isWorkDay()) {
+    overlay.classList.add('show');
+    overlay.querySelector('.not-working-msg').innerHTML = `
+      <div class="emoji">🎉</div>
+      <div>今天不上班！</div>
+      <div style="font-size:13px;font-weight:400;margin-top:4px;color:#9ca3af;">窝囊费暂停到账</div>
+    `;
+  } else if (beforeWork) {
+    overlay.classList.add('show');
+    overlay.querySelector('.not-working-msg').innerHTML = `
+      <div class="emoji">😴</div>
+      <div>还没到上班时间</div>
+      <div style="font-size:13px;font-weight:400;margin-top:4px;color:#9ca3af;">${state.startTime} 开始到账</div>
+    `;
+  } else {
+    overlay.classList.remove('show');
+  }
+
+  // Day progress
+  const dayProg = getDayProgress();
+  document.getElementById('dayProgressPct').textContent = (dayProg * 100).toFixed(1) + '%';
+
+  // Hero amount
+  const todayAmount = getSecondsWorkedToday() * getPerSecond();
+  document.getElementById('heroAmount').textContent = formatMoney(todayAmount);
+  document.getElementById('heroProgressBar').style.width = (dayProg * 100) + '%';
+
+  // Today card
+  document.getElementById('todayEarned').textContent = '¥' + formatMoney(todayAmount);
+  const secs = Math.floor(getSecondsWorkedToday());
+  document.getElementById('todaySeconds').textContent = `按今天已忍耐 ${secs.toLocaleString()} 秒计算`;
+
+  // Year
+  const yearWorkDays = getWorkDaysThisYear();
+  const yearAmount = yearWorkDays * getPerDay();
+  document.getElementById('yearTotal').textContent = '¥' + formatMoney(yearAmount);
+  document.getElementById('yearSub').textContent = `基于全年 ${state.yearDays} 个工作日估算`;
+
+  // Year progress
+  const yearProg = yearWorkDays / state.yearDays;
+  document.getElementById('yearProgressPct').textContent = (yearProg * 100).toFixed(1) + '%';
+  document.getElementById('yearProgressDetail').textContent = `约 ${yearWorkDays.toFixed(1)} / ${state.yearDays} 天`;
+  document.getElementById('yearProgressBar').style.width = Math.min(yearProg * 100, 100) + '%';
+
+  // Month
+  const monthWorkDays = getWorkDaysThisMonth();
+  const monthAmount = monthWorkDays * getPerDay();
+  const monthlySalary = getMonthlySalary();
+  document.getElementById('monthTotal').textContent = '¥' + formatMoney(monthAmount);
+  document.getElementById('monthSub').textContent = `折算月薪 ¥${formatMoney(monthlySalary)}`;
+
+  // Month progress
+  const totalMonthWorkDays = getTotalWorkDaysThisMonth();
+  const monthProg = monthWorkDays / totalMonthWorkDays;
+  document.getElementById('monthProgressPct').textContent = (monthProg * 100).toFixed(1) + '%';
+  document.getElementById('monthProgressDetail').textContent = `本月已工作 ${monthWorkDays.toFixed(1)} / ${totalMonthWorkDays} 天`;
+  document.getElementById('monthProgressBar').style.width = Math.min(monthProg * 100, 100) + '%';
+  document.getElementById('monthSalaryDisplay').textContent = '¥' + formatMoney(monthlySalary);
+}
+
+// ===== INIT =====
+recalc();
+updateDashboard();
+setInterval(updateDashboard, 1000);
+
+// ===== PWA Service Worker =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>
